@@ -1,960 +1,380 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Distortion Entertainment — Nairobi | DJ • Design • Photo • Security</title>
-  <meta name="description" content="Distortion Entertainment — Graphic design, professional DJ services, photography and cybersecurity. Freelance studio by DJ Zeks, Nairobi. Founded 9 June 2020." />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --bg:#06060b;
-      --card:#0f1720;
-      --muted:#9aa6b2;
-      --accent:#ff3366;
-      --glass: rgba(255,255,255,0.04);
-      --gap:18px;
-      --radius:14px;
-      color-scheme: dark;
-      font-family: Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      background:var(--bg);
-      color:#eaf3ff;
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-      line-height:1.45;
-    }
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial,sans-serif;
-}
+<!--
+  DISTORTION ENTERTAINMENT — CLIENT AGENT WIDGET
+  ================================================
+  Drop-in chat widget for djzeks.github.io/distortion
 
-body{
-background:#0d1117;
-color:white;
-}
+  HOW TO INSTALL:
+  1. Open your index.html for djzeks.github.io/distortion
+  2. Paste this ENTIRE file's contents right before the closing </body> tag
+  3. Commit + push. The widget appears as a floating bubble, bottom-right.
 
-.container{
-max-width:1000px;
-margin:auto;
-padding:20px;
-}
+  HOW TO EDIT ANSWERS:
+  Scroll down to the "KNOWLEDGE BASE" section below. Each entry has:
+    - triggers: words/phrases that fire this answer
+    - reply: what the agent says (HTML allowed)
+  Add real prices, hours, or new services by adding more entries — no coding
+  knowledge needed beyond copy-pasting the pattern.
+-->
 
-.card{
-background:#161b22;
-padding:20px;
-margin:20px 0;
-border-radius:12px;
-box-shadow:0 0 10px rgba(0,0,0,.4);
-}
+<style>
+  :root {
+    --de-bg: #0b0b12;
+    --de-panel: #15121f;
+    --de-magenta: #ff2e7e;
+    --de-cyan: #23f0c7;
+    --de-amber: #ffb000;
+    --de-text: #f2eefb;
+    --de-muted: #9089ac;
+  }
 
-h2{
-color:#00d4ff;
-margin-bottom:15px;
-}
+  #de-agent-launcher {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--de-magenta), var(--de-cyan));
+    border: none;
+    cursor: pointer;
+    z-index: 999998;
+    box-shadow: 0 6px 24px rgba(255, 46, 126, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  #de-agent-launcher:hover { transform: scale(1.07); }
+  #de-agent-launcher svg { width: 28px; height: 28px; }
 
-button{
-background:#00d4ff;
-color:#000;
-border:none;
-padding:12px 20px;
-border-radius:8px;
-cursor:pointer;
-font-weight:bold;
-margin:5px;
-}
+  #de-agent-launcher .de-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+  }
+  #de-agent-launcher .de-bars span {
+    width: 4px;
+    background: #0b0b12;
+    border-radius: 2px;
+    animation: de-eq 1.1s ease-in-out infinite;
+  }
+  #de-agent-launcher .de-bars span:nth-child(1) { height: 40%; animation-delay: 0s; }
+  #de-agent-launcher .de-bars span:nth-child(2) { height: 100%; animation-delay: 0.15s; }
+  #de-agent-launcher .de-bars span:nth-child(3) { height: 65%; animation-delay: 0.3s; }
+  #de-agent-launcher .de-bars span:nth-child(4) { height: 85%; animation-delay: 0.45s; }
+  @keyframes de-eq {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
 
-button:hover{
-background:#00b8dd;
-}
+  #de-agent-panel {
+    position: fixed;
+    bottom: 96px;
+    right: 22px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 500px;
+    max-height: calc(100vh - 140px);
+    background: var(--de-panel);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 999999;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  #de-agent-panel.de-open { display: flex; }
 
-input,select,textarea{
-width:100%;
-padding:12px;
-margin:8px 0;
-border-radius:8px;
-border:none;
-outline:none;
-background:#20262f;
-color:white;
-}
+  #de-agent-header {
+    background: linear-gradient(120deg, #1f1533, #291338);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  #de-agent-header .de-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--de-text);
+    letter-spacing: 0.3px;
+  }
+  #de-agent-header .de-sub {
+    font-size: 11.5px;
+    color: var(--de-cyan);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  #de-agent-header .de-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--de-cyan);
+    box-shadow: 0 0 8px var(--de-cyan);
+  }
+  #de-agent-close {
+    background: none; border: none; color: var(--de-muted);
+    font-size: 20px; cursor: pointer; line-height: 1; padding: 4px;
+  }
+  #de-agent-close:hover { color: var(--de-text); }
 
-.chat-box{
-height:320px;
-overflow-y:auto;
-background:#0d1117;
-padding:15px;
-border-radius:10px;
-margin-bottom:10px;
-}
+  #de-agent-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(255,46,126,0.06), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(35,240,199,0.06), transparent 40%),
+      var(--de-bg);
+  }
 
-.message{
-padding:10px;
-margin:8px 0;
-border-radius:8px;
-max-width:80%;
-}
+  .de-msg { max-width: 84%; font-size: 13.5px; line-height: 1.5; }
+  .de-msg-bot {
+    align-self: flex-start;
+    background: #1c1830;
+    color: var(--de-text);
+    padding: 10px 13px;
+    border-radius: 4px 14px 14px 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .de-msg-bot a { color: var(--de-cyan); }
+  .de-msg-user {
+    align-self: flex-end;
+    background: linear-gradient(120deg, var(--de-magenta), #c2247e);
+    color: #fff;
+    padding: 10px 13px;
+    border-radius: 14px 4px 14px 14px;
+  }
 
-.bot{
-background:#003b46;
-}
+  .de-quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 16px 12px;
+    background: var(--de-bg);
+  }
+  .de-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--de-text);
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.15s ease;
+    font-family: inherit;
+  }
+  .de-chip:hover {
+    border-color: var(--de-cyan);
+    color: var(--de-cyan);
+  }
 
-.user{
-background:#00695c;
-margin-left:auto;
-}
+  #de-agent-inputbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    background: var(--de-panel);
+  }
+  #de-agent-input {
+    flex: 1;
+    background: #0f0c19;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--de-text);
+    font-size: 13.5px;
+    outline: none;
+    font-family: inherit;
+  }
+  #de-agent-input:focus { border-color: var(--de-magenta); }
+  #de-agent-send {
+    background: linear-gradient(120deg, var(--de-magenta), var(--de-cyan));
+    border: none;
+    border-radius: 10px;
+    width: 42px;
+    color: #0b0b12;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px;
+  }
 
-.quote{
-background:#10151d;
-padding:15px;
-margin-top:20px;
-border-radius:10px;
-display:none;
-}
+  #de-agent-messages::-webkit-scrollbar { width: 6px; }
+  #de-agent-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+</style>
 
-.step-buttons button{
-display:block;
-width:100%;
-text-align:left;
-}
+<button id="de-agent-launcher" aria-label="Chat with Distortion Entertainment">
+  <div class="de-bars"><span></span><span></span><span></span><span></span></div>
+</button>
 
-small{
-color:#9aa5b1;
-}
-    /* BACKGROUND SLIDES (full-screen) */
-    .bg-wrap{
-      position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-    }
-    .bg-slide{
-      position:absolute;inset:0;background-size:cover;background-position:center center;
-      opacity:0;transform:scale(1.03);transition:opacity 1.2s ease, transform 1.6s ease;
-      will-change:opacity,transform;
-    }
-    .bg-slide.show{opacity:1;transform:scale(1);}
-    /* dim & tint overlay for legibility */
-    .bg-overlay{
-      position:fixed;inset:0;z-index:1;pointer-events:none;
-      background:linear-gradient(180deg, rgba(3,6,10,0.45), rgba(3,6,10,0.6));
-      mix-blend-mode: normal;
-    }
-    /* blur layer for subtle depth */
-    .bg-blur{
-      position:fixed;inset:0;z-index:0;filter:blur(8px) saturate(0.9);opacity:0.18;pointer-events:none;
-    }
-
-    /* Page content sits above background */
-    .site-root{position:relative;z-index:2}
-
-    .site-header{
-      position:sticky;top:0;z-index:20;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      background: linear-gradient(180deg, rgba(8,8,12,0.65), rgba(8,8,12,0.45));
-      border-bottom: 1px solid rgba(255,255,255,0.03);
-    }
-    .container{max-width:1150px;margin:0 auto;padding:22px}
-    .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .brand{display:flex;align-items:center;gap:12px}
-    .brand .logo{
-      width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.04);
-      background:linear-gradient(135deg,#1b1f25,#0b0d10);
-      display:flex;align-items:center;justify-content:center;font-weight:700;font-family:Poppins,Inter,system-ui;
-    }
-    .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:0.6px}
-    .brand p{margin:0;color:var(--muted);font-size:13px}
-    nav.nav{display:flex;gap:14px}
-    nav.nav a{color:#cfe7ff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px}
-    nav.nav a:hover{background:rgba(255,255,255,0.02);color:var(--accent)}
-
-    /* HERO */
-    .hero{
-      display:grid;grid-template-columns:1fr 460px;gap:28px;align-items:center;padding:46px 0;
-    }
-    .hero-card{
-      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-      border-radius:18px;padding:36px;border:1px solid rgba(255,255,255,0.03);
-      box-shadow: 0 8px 30px rgba(3,6,10,0.6);
-    }
-    .hero-title{font-family:Poppins,Inter;font-size:34px;margin:0 0 12px;line-height:1.05}
-    .hero-sub{color:var(--muted);margin:0 0 20px;font-size:15px}
-    .hero-cta{display:flex;gap:12px}
-    .btn{
-      display:inline-block;padding:12px 16px;border-radius:12px;text-decoration:none;font-weight:700;
-      background:linear-gradient(90deg,var(--accent),#ff6b96);color:white;border:none;box-shadow:0 6px 18px rgba(255,51,102,0.14);
-    }
-    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#dbeafe;font-weight:600}
-
-    /* hero image column */
-    .hero-media{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
-    .hero-media .hero-slideshow{display:block;width:100%;height:100%;min-height:320px;object-fit:cover}
-    .hero-overlay{
-      position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.45));
-      display:flex;flex-direction:column;justify-content:flex-end;padding:18px;
-    }
-    .hero-overlay small{color:rgba(255,255,255,0.85);font-weight:600}
-
-    /* SERVICES */
-    .services{margin-top:14px}
-    .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
-    .service-card{
-      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));
-      border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.02);
-      display:flex;flex-direction:column;gap:12px;min-height:160px;
-    }
-    .service-card img{width:100%;height:110px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
-    .service-card h4{margin:0;font-size:16px}
-    .service-card p{margin:0;color:var(--muted);font-size:14px}
-
-    /* PORTFOLIO */
-    .portfolio{margin-top:36px}
-    .portfolio .grid{
-      display:grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap:12px;
-      align-items:start;
-      margin-top:12px;
-    }
-    .tile{
-      position:relative;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
-      cursor:pointer;background:#0b0d10;
-    }
-    .tile img, .tile video{width:100%;height:100%;display:block;object-fit:cover;vertical-align:middle}
-    .tile .meta{
-      position:absolute;left:12px;bottom:12px;background:linear-gradient(90deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));
-      padding:8px 10px;border-radius:10px;font-weight:600;font-size:13px;color:white;
-      backdrop-filter: blur(6px);
-    }
-    .tile:hover{transform:translateY(-4px);transition:transform .22s ease}
-
-    /* CONTACT */
-    .contact{margin-top:36px;display:flex;gap:18px;align-items:stretch}
-    .contact .left{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
-    .contact .right{width:320px;min-width:220px}
-    .contact h3{margin:0 0 8px}
-    .contact p{color:var(--muted);margin:0 0 12px}
-    .contact a.contact-btn{display:inline-block;padding:10px 14px;background:var(--accent);color:white;border-radius:10px;text-decoration:none;font-weight:700}
-
-    footer.site-footer{margin-top:36px;padding:18px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid rgba(255,255,255,0.03)}
-
-    /* LIGHTBOX */
-    .lb{position:fixed;inset:0;display:none;z-index:90;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(0,0,0,0.75), rgba(0,0,0,0.9));padding:28px}
-    .lb.open{display:flex}
-    .lb .frame{max-width:1200px;width:100%;max-height:90vh;position:relative}
-    .lb img, .lb video{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;background:#000}
-    .lb .close{position:absolute;right:-8px;top:-8px;background:rgba(0,0,0,0.5);border-radius:999px;padding:8px;color:white;border:1px solid rgba(255,255,255,0.06);cursor:pointer}
-    .lb .nav{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;gap:8px}
-    .lb button.nav-btn{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);color:white;padding:8px;border-radius:8px;cursor:pointer}
-
-    /* WhatsApp floating button */
-    .whatsapp-fab{
-      position:fixed;
-      right:18px;
-      bottom:18px;
-      background:linear-gradient(180deg,#25D366,#128C7E);
-      width:64px;height:64px;border-radius:999px;display:flex;align-items:center;justify-content:center;
-      z-index:120;box-shadow:0 10px 30px rgba(18,140,126,0.18);border:2px solid rgba(255,255,255,0.06);
-      cursor:pointer;text-decoration:none;
-    }
-    .whatsapp-fab svg{width:28px;height:28px;display:block}
-    .whatsapp-pulse{
-      position:absolute;inset: -6px; border-radius:999px; animation:wh-pulse 2s infinite; opacity:0.7;
-      background:radial-gradient(circle at 30% 30%, rgba(37,211,102,0.12), transparent 40%);
-      pointer-events:none;
-    }
-    @keyframes wh-pulse{
-      0%{transform:scale(0.9);opacity:0.7}
-      70%{transform:scale(1.15);opacity:0.18}
-      100%{transform:scale(1.3);opacity:0}
-    }
-
-    /* social icon buttons */
-    .socials{display:flex;gap:8px;flex-wrap:wrap}
-    .socials a{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--muted);text-decoration:none;font-weight:600;font-size:13px}
-    .socials a svg{width:16px;height:16px;display:block}
-
-    /* small screens */
-    @media (max-width:980px){
-      .hero{grid-template-columns:1fr;gap:18px;padding:28px 0}
-      .service-grid{grid-template-columns:repeat(2,1fr)}
-      .contact{flex-direction:column}
-      .header-inner{padding:6px 0}
-    }
-    @media (max-width:620px){
-      nav.nav{display:none}
-      .service-grid{grid-template-columns:1fr}
-      .brand h1{font-size:16px}
-      .hero-title{font-size:24px}
-    }
-
-    /* Respect reduced motion */
-    @media (prefers-reduced-motion: reduce){
-      .bg-slide{transition:none;filter:none}
-      .bg-blur{filter:none}
-    }
-  </style>
-</head>
-<body>
-  <!-- Background slides (full-screen) -->
-  <div class="bg-wrap" id="bgWrap" aria-hidden="true">
-    <!-- Each slide uses one of your repo images -->
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/01d6170f-342b-465e-8b2f-2aeb05844c6a.png.webp" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/01d6170f-342b-465e-8b2f-2aeb05844c6a.png.webp')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/20f51ae0-30f8-4100-8dff-c70b2dd5bdb1.png.webp" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/20f51ae0-30f8-4100-8dff-c70b2dd5bdb1.png.webp')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/08d8d607-d66f-4359-9bd5-23ffc3d830b8.png" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/08d8d607-d66f-4359-9bd5-23ffc3d830b8.png')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/803fcef5-c16a-4e42-b340-b6fdd2c4a319.png" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/803fcef5-c16a-4e42-b340-b6fdd2c4a319.png')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0010.jpg" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0010.jpg')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0002.jpg" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0002.jpg')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/d796a11e-00dc-4937-9396-9b924b5c20e6.png.webp" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/d796a11e-00dc-4937-9396-9b924b5c20e6.png.webp')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/e609ae6e-80fd-4e88-87a5-67f8ec358555.png" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/e609ae6e-80fd-4e88-87a5-67f8ec358555.png')"></div>
-    <div class="bg-slide" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/31eba134-f9d7-48a4-8892-ef28681e572d.png" style="background-image:url('https://raw.githubusercontent.com/Djzeks/distortion/main/31eba134-f9d7-48a4-8892-ef28681e572d.png')"></div>
+<div id="de-agent-panel">
+  <div id="de-agent-header">
+    <div>
+      <div class="de-title">Distortion Assistant</div>
+      <div class="de-sub"><span class="de-dot"></span>Usually replies instantly</div>
+    </div>
+    <button id="de-agent-close" aria-label="Close chat">&times;</button>
   </div>
-
-  <!-- overlay for contrast -->
-  <div class="bg-overlay" aria-hidden="true"></div>
-  <div class="bg-blur" aria-hidden="true" style="background-image:linear-gradient(transparent,transparent)"></div>
-
-  <div class="site-root">
-    <header class="site-header">
-      <div class="container header-inner">
-        <div class="brand">
-          <div class="logo" aria-hidden="true">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/08d8d607-d66f-4359-9bd5-23ffc3d830b8.png" alt="" style="width:100%;height:100%;object-fit:cover"/>
-          </div>
-          <div>
-            <h1>Distortion Entertainment</h1>
-            <p>Look great • Sound amazing • Stay protected</p>
-          </div>
-        </div>
-
-        <nav class="nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#services">Services</a>
-          <a href="#portfolio">Portfolio</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </div>
-    </header>
-
-    <main class="container">
-      <!-- HERO -->
-      <section class="hero" aria-label="Hero">
-        <div class="hero-card">
-          <h2 class="hero-title">Creative studio, event production & practical cybersecurity — Freelance</h2>
-          <p class="hero-sub">Distortion Entertainment (DJ Zeks) — Nairobi. Since 9 June 2020 we craft visual identity, DJ premium events, capture moments and secure digital assets.</p>
-          <div class="hero-cta">
-            <a class="btn" href="#contact">Book a consult</a>
-            <a class="btn ghost" href="#portfolio">View portfolio</a>
-          </div>
-
-          <div style="display:flex;gap:12px;margin-top:18px;align-items:center">
-            <div style="display:flex;gap:8px;align-items:center">
-              <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp" alt="DJ Zeks" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,0.03)"/>
-              <div style="font-size:13px">
-                <div style="font-weight:700">DJ Zeks</div>
-                <div style="color:var(--muted)">Founder • Freelance</div>
-              </div>
-            </div>
-            <div style="margin-left:auto;color:var(--muted);font-size:13px">Phone: <a href="tel:+254742438180" style="color:var(--accent);text-decoration:none">0742438180</a></div>
-          </div>
-        </div>
-
-        <div class="hero-media" aria-hidden="false">
-          <img id="heroImage" class="hero-slideshow" src="https://raw.githubusercontent.com/Djzeks/distortion/main/01d6170f-342b-465e-8b2f-2aeb05844c6a.png.webp" alt="Distortion Entertainment hero slide">
-          <div class="hero-overlay">
-            <small>Distortion Entertainment — Nairobi</small>
-          </div>
-        </div>
-      </section>
-<h2>🤖 Advanced AI Chatbot</h2>
-
-<div class="chat-box" id="chatBox">
-
-<div class="message bot">
-Hello 👋<br><br>
-Welcome to <b>Distortion Entertainment</b>.<br><br>
-How can I help you today?
-</div>
-
-</div>
-
-<div class="step-buttons" id="guide">
-
-<button onclick="guided('Graphic Design')">
-🎨 Graphic Design
-</button>
-
-<button onclick="guided('Cyber Security')">
-🛡 Cyber Security
-</button>
-
-<button onclick="guided('Website Development')">
-🌐 Website Development
-</button>
-
-<button onclick="guided('Branding')">
-🚀 Branding
-</button>
-
-</div>
-
-<input
-type="text"
-id="userInput"
-placeholder="Type your message...">
-
-<button onclick="sendMessage()">
-💬 Send
-</button>
-
-</div>
-
-
-<div class="card">
-
-<h2>💬 Live Chat Interface</h2>
-
-<p>
-This section can later be connected to:
-</p>
-
-<ul>
-<li>WhatsApp</li>
-<li>Facebook Messenger</li>
-<li>Telegram</li>
-<li>OpenAI Assistant</li>
-<li>Live Support Agents</li>
-</ul>
-
-<br>
-
-<button onclick="alert('Live chat agent will join shortly.')">
-Start Live Chat
-</button>
-
-</div>
-
-
-<div class="card">
-
-<h2>🧾 Automatic Quotation Generator</h2>
-
-<input id="client" placeholder="Client Name">
-
-<select id="service">
-
-<option>Graphic Design</option>
-<option>Website Development</option>
-<option>Cyber Security</option>
-<option>Logo Design</option>
-<option>Branding</option>
-
-</select>
-
-<input
-id="amount"
-type="number"
-placeholder="Amount (KES)">
-
-<button onclick="generateQuote()">
-
-Generate Quote
-
-</button>
-
-<div class="quote" id="quotation">
-
-<h3>Quotation</h3>
-
-<p id="quoteText"></p>
-
-</div>
-
-</div>
-
+  <div id="de-agent-messages"></div>
+  <div class="de-quick-replies" id="de-quick-replies"></div>
+  <div id="de-agent-inputbar">
+    <input id="de-agent-input" type="text" placeholder="Ask about DJ, photography, design…" autocomplete="off" />
+    <button id="de-agent-send" aria-label="Send">&#9654;</button>
+  </div>
 </div>
 
 <script>
-
-function addMessage(text,type){
-
-let box=document.getElementById("chatBox");
-
-let div=document.createElement("div");
-
-div.className="message "+type;
-
-div.innerHTML=text;
-
-box.appendChild(div);
-
-box.scrollTop=box.scrollHeight;
-
-}
-
-function guided(service){
-
-addMessage(service,"user");
-
-let reply="";
-
-switch(service){
-
-case "Graphic Design":
-reply="Great choice! We offer posters, logos, banners, flyers and branding.";
-break;
-
-case "Cyber Security":
-reply="We provide penetration testing, security audits, awareness training and network protection.";
-break;
-
-case "Website Development":
-reply="We develop modern business websites, booking systems and eCommerce solutions.";
-break;
-
-case "Branding":
-reply="Branding includes logos, company profiles, business cards and social media kits.";
-break;
-
-}
-
-setTimeout(()=>{
-addMessage(reply,"bot");
-},500);
-
-}
-
-function sendMessage(){
-
-let input=document.getElementById("userInput");
-
-if(input.value=="") return;
-
-addMessage(input.value,"user");
-
-let text=input.value.toLowerCase();
-
-let reply="Thank you. One of our specialists will assist you shortly.";
-
-if(text.includes("price"))
-reply="Prices depend on your project. You can also generate a quotation below.";
-
-if(text.includes("website"))
-reply="We create responsive websites with booking systems, AI chatbots and online payments.";
-
-if(text.includes("logo"))
-reply="Professional logo packages start after discussing your requirements.";
-
-setTimeout(()=>{
-addMessage(reply,"bot");
-},600);
-
-input.value="";
-
-}
-
-function generateQuote(){
-
-let client=document.getElementById("client").value;
-
-let service=document.getElementById("service").value;
-
-let amount=document.getElementById("amount").value;
-
-if(client==""||amount==""){
-
-alert("Please complete all fields.");
-
-return;
-
-}
-
-let tax=amount*0.16;
-
-let total=parseFloat(amount)+parseFloat(tax);
-
-document.getElementById("quotation").style.display="block";
-
-document.getElementById("quoteText").innerHTML=`
-
-<strong>Client:</strong> ${client}<br><br>
-
-<strong>Service:</strong> ${service}<br><br>
-
-<strong>Cost:</strong> KES ${amount}<br><br>
-
-<strong>VAT (16%):</strong> KES ${tax.toFixed(2)}<br><br>
-
-<strong>Total:</strong> <b>KES ${total.toFixed(2)}</b><br><br>
-
-Thank you for choosing <b>Distortion Entertainment.
-</b>
-  </div>
-        </div>
-      </section>
-     
-      <!-- ABOUT -->
-      <section id="about" style="margin-top:18px">
-        <div style="display:flex;gap:18px;align-items:stretch;flex-wrap:wrap">
-          <div style="flex:1;min-width:320px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)">
-            <h3 style="margin-top:0">About</h3>
-            <p style="color:var(--muted);margin-top:6px">Distortion Entertainment is a multidisciplinary freelance studio founded by DJ Zeks on 9 June 2020. We combine creative design, professional DJ & event production, photography and cybersecurity services so clients can look great, create memorable events and keep digital assets safe.</p>
-            <ul style="margin:12px 0 0;padding-left:18px;color:var(--muted)">
-              <li><strong>Phone:</strong> <a href="tel:+254742438180" style="color:var(--accent)">0742438180</a></li>
-              <li><strong>Email:</strong> <a href="mailto:distortionentertainment1@gmail.com" style="color:var(--accent)">distortionentertainment1@gmail.com</a></li>
-              <li><strong>Location:</strong> Nairobi, Kenya</li>
-              <li><strong>Founded:</strong> 9 June 2020</li>
-            </ul>
-          </div>
-
-          <div style="width:360px;min-width:260px;display:grid;gap:12px">
-            <div style="background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)">
-              <h4 style="margin:0 0 6px">Top Services</h4>
-              <div style="color:var(--muted)">Graphic design • DJ & event production • Photography • Cybersecurity</div>
-            </div>
-            <div style="background:linear-gradient(90deg,#0b1220,#07101a);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);display:flex;gap:10px;align-items:center">
-              <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/263c107c-a65f-4cfa-859e-a6f849f68270.png" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:8px"/>
-              <div>
-                <div style="font-weight:700">Book a Mix or Shoot</div>
-                <div style="color:var(--muted);font-size:13px">Fast responses & custom quotes</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SERVICES -->
-      <section id="services" class="services">
-        <h3 style="margin:18px 0 6px">Services</h3>
-        <div class="service-grid">
-          <div class="service-card">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/ac0c8955-6c36-4683-a2b4-0c5aa20644bb.png" alt="Graphic design sample" loading="lazy">
-            <h4>Graphic Design</h4>
-            <p>Create logos, brand identities, social templates and print-ready assets — from starter kits to full brand guidelines.</p>
-          </div>
-
-          <div class="service-card">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp" alt="DJ & events" loading="lazy">
-            <h4>DJ • Event Production</h4>
-            <p>Professional DJ services, PA & lighting, MC support and event coordination for weddings, clubs and corporate events.</p>
-          </div>
-
-          <div class="service-card">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0004.jpg" alt="Photography sample" loading="lazy">
-            <h4>Photography</h4>
-            <p>Portraits, event coverage and commercial/product photography with retouching and web/print delivery.</p>
-          </div>
-
-          <div class="service-card">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/bee05245-46e5-4dbf-a5dc-f8b78653c488.png" alt="Cybersecurity" loading="lazy">
-            <h4>Cybersecurity</h4>
-            <p>Security health checks, vulnerability scanning, penetration testing and managed monitoring for SMEs and creatives.</p>
-          </div>
-
-          <div class="service-card">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/da8aeb3a-ed4b-4617-b4fb-d6fd877f4dc5.png" alt="Packages" loading="lazy">
-            <h4>Packages</h4>
-            <p>Tiered packages from starter to premium so you can choose the service level and budget that fits your needs.</p>
-          </div>
-
-          <div class="service-card">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/da8aeb3a-ed4b-4617-b4fb-d6fd877f4dc5.png" alt="Consultation" loading="lazy">
-            <h4>Consultation</h4>
-            <p>Free 15-minute consultation to scope your event, brand or security needs and provide a custom quote.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- PORTFOLIO -->
-      <section id="portfolio" class="portfolio">
-        <h3 style="margin-top:28px">Portfolio</h3>
-        <p style="color:var(--muted);margin-top:6px">Click any item to view full size. Video clips and design assets included.</p>
-
-        <div class="grid" id="gallery">
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp" alt="Design sample" loading="lazy">
-            <div class="meta">Design</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/08d8d607-d66f-4359-9bd5-23ffc3d830b8.png" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/08d8d607-d66f-4359-9bd5-23ffc3d830b8.png" alt="Promo art" loading="lazy">
-            <div class="meta">Promo</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0010.jpg" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0010.jpg" alt="Event photo" loading="lazy">
-            <div class="meta">Event</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/803fcef5-c16a-4e42-b340-b6fdd2c4a319.png" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/803fcef5-c16a-4e42-b340-b6fdd2c4a319.png" alt="Graphic asset" loading="lazy">
-            <div class="meta">Graphics</div>
-          </div>
-
-          <div class="tile" data-type="video" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/VID-20260701-WA0026.mp4" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp" alt="Video poster" loading="lazy">
-            <div class="meta">Video</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/1f664b80-9206-40d6-b2b4-44bedfb419d8.png" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/1f664b80-9206-40d6-b2b4-44bedfb419d8.png" alt="Asset" loading="lazy">
-            <div class="meta">Artwork</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/31eba134-f9d7-48a4-8892-ef28681e572d.png" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/31eba134-f9d7-48a4-8892-ef28681e572d.png" alt="Poster" loading="lazy">
-            <div class="meta">Poster</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0002.jpg" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/IMG-20260605-WA0002.jpg" alt="Portrait" loading="lazy">
-            <div class="meta">Photography</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/d796a11e-00dc-4937-9396-9b924b5c20e6.png.webp" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/d796a11e-00dc-4937-9396-9b924b5c20e6.png.webp" alt="Design sample 2" loading="lazy">
-            <div class="meta">Design</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/e609ae6e-80fd-4e88-87a5-67f8ec358555.png" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/e609ae6e-80fd-4e88-87a5-67f8ec358555.png" alt="Graphic sample" loading="lazy">
-            <div class="meta">Logo</div>
-          </div>
-
-          <div class="tile" data-type="img" data-src="https://raw.githubusercontent.com/Djzeks/distortion/main/42902b63-b62a-4811-b4e3-7e00167589ae.png" role="button" tabindex="0">
-            <img src="https://raw.githubusercontent.com/Djzeks/distortion/main/42902b63-b62a-4811-b4e3-7e00167589ae.png" alt="Artwork" loading="lazy">
-            <div class="meta">Artwork</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONTACT -->
-      <section id="contact" class="contact" aria-label="Contact">
-        <div class="left">
-          <h3>Contact & Bookings</h3>
-          <p style="color:var(--muted)">For event bookings, design projects, photoshoots or security audits — include date, location and service when you message for a faster quote.</p>
-          <p style="margin:10px 0"><strong>Founder:</strong> DJ Zeks • <strong>Founded:</strong> 9 June 2020</p>
-          <p style="margin:10px 0"><strong>Phone:</strong> <a href="tel:+254742438180" style="color:var(--accent)">0742438180</a><br><strong>Email:</strong> <a href="mailto:distortionentertainment1@gmail.com" style="color:var(--accent)">distortionentertainment1@gmail.com</a></p>
-
-          <div style="margin-top:12px">
-            <a class="contact-btn" href="mailto:distortionentertainment1@gmail.com">Email a quote request</a>
-          </div>
-
-          <div style="margin-top:14px" aria-hidden="false">
-            <div style="font-weight:700;margin-bottom:8px">Follow / Demo</div>
-            <div class="socials">
-              <a href="https://youtu.be/8xpD8Y5iYGs?si=8Rc7OacPiNVYqjA3" target="_blank" rel="noopener noreferrer" aria-label="YouTube video 1">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px"><path d="M23.5 6.2s-.2-1.6-.8-2.3c-.8-1-1.7-1-2.1-1.1C16.6 2.4 12 2.4 12 2.4h-.1s-4.6 0-8.6.4c-.4 0-1.4.1-2.1 1.1C.6 4.6.4 6.2.4 6.2S.2 8 .2 9.8v.4C.2 12.2.4 14 .4 14s.2 1.6.8 2.3c.8 1 1.9 1 2.4 1.1 1.7.2 7.2.4 8.6.4h.1s4.6 0 8.6-.4c.4 0 1.4-.1 2.1-1.1.6-.7.8-2.3.8-2.3s.2-1.8.2-3.6v-.4c0-1.8-.2-3.6-.2-3.6zM9.8 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
-                YouTube
-              </a>
-
-              <a href="https://youtu.be/slVSDMCY5P0?si=2IC570KEr7quLYsN" target="_blank" rel="noopener noreferrer" aria-label="YouTube video 2">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px"><path d="M23.5 6.2s-.2-1.6-.8-2.3c-.8-1-1.7-1-2.1-1.1C16.6 2.4 12 2.4 12 2.4h-.1s-4.6 0-8.6.4c-.4 0-1.4.1-2.1 1.1C.6 4.6.4 6.2.4 6.2S.2 8 .2 9.8v.4C.2 12.2.4 14 .4 14s.2 1.6.8 2.3c.8 1 1.9 1 2.4 1.1 1.7.2 7.2.4 8.6.4h.1s4.6 0 8.6-.4c.4 0 1.4-.1 2.1-1.1.6-.7.8-2.3.8-2.3s.2-1.8.2-3.6v-.4c0-1.8-.2-3.6-.2-3.6zM9.8 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>
-                YouTube
-              </a>
-
-              <a href="https://www.tiktok.com/@ezekielzeks?_r=1&_d=e8mf58kckg90g5&sec_uid=MS4wLjABAAAAwJ3Ey6gkPwMHriOrGldxNauvWDoi7VUwxiaddoqDAWS6lKpQ4oOJYdJ9_llrgddV&share_author_id=6957415978418553858&sharer_language=en&source=h5_m&u_code=diammbj7km5685&timestamp=1784258751&user_id=6957415978418553858&sec_user_id=MS4wLjABAAAAwJ3Ey6gkPwMHriOrGldxNauvWDoi7VUwxiaddoqDAWS6lKpQ4oOJYdJ9_llrgddV&item_author_type=1&utm_source=copy&utm_campaign=client_share&utm_medium=android&share_iid=7661092344091133714&share_link_id=2fb1f7fe-0bb0-4d0f-a1ab-5894ba622d20&share_app_id=1233&ugbiz_name=ACCOUNT&ug_btm=b8727%2Cb7360&social_share_type=5&enable_checksum=1" target="_blank" rel="noopener noreferrer" aria-label="TikTok profile">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px"><path d="M16 2v9.1A4.9 4.9 0 0 1 11.1 16 4.9 4.9 0 1 1 16 11.1V9.1a6.9 6.9 0 1 0 0-7z"/></svg>
-                TikTok
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="right">
-          <div style="background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)">
-            <h4 style="margin:0 0 6px">Quick Info</h4>
-            <div style="color:var(--muted);font-size:14px">
-              Nairobi • Freelance • Events, Weddings, Corporate • Remote consultations available
-            </div>
-          </div>
-
-          <div style="margin-top:12px;background:linear-gradient(90deg,#071019,#071018);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)">
-            <h4 style="margin:0 0 6px">Demo & Videos</h4>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <a href="https://youtu.be/8xpD8Y5iYGs?si=8Rc7OacPiNVYqjA3" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">Watch: YouTube video 1</a>
-              <a href="https://youtu.be/slVSDMCY5P0?si=2IC570KEr7quLYsN" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">Watch: YouTube video 2</a>
-              <a href="https://www.tiktok.com/@ezekielzeks?_r=1&_d=e8mf58kckg90g5&sec_uid=MS4wLjABAAAAwJ3Ey6gkPwMHriOrGldxNauvWDoi7VUwxiaddoqDAWS6lKpQ4oOJYdJ9_llrgddV&share_author_id=6957415978418553858&sharer_language=en&source=h5_m&u_code=diammbj7km5685&timestamp=1784258751&user_id=6957415978418553858&sec_user_id=MS4wLjABAAAAwJ3Ey6gkPwMHriOrGldxNauvWDoi7VUwxiaddoqDAWS6lKpQ4oOJYdJ9_llrgddV&item_author_type=1&utm_source=copy&utm_campaign=client_share&utm_medium=android&share_iid=7661092344091133714&share_link_id=2fb1f7fe-0bb0-4d0f-a1ab-5894ba622d20&share_app_id=1233&ugbiz_name=ACCOUNT&ug_btm=b8727%2Cb7360&social_share_type=5&enable_checksum=1" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">View: TikTok profile</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <footer class="site-footer">
-        © Distortion Entertainment — Freelance creative & security services. Founded 9 June 2020 by DJ Zeks. Phone: 0742438180 • distortionentertainment1@gmail.com
-      </footer>
-    </main>
-  </div>
-
-  <!-- LIGHTBOX -->
-  <div id="lightbox" class="lb" role="dialog" aria-hidden="true">
-    <div class="frame" role="document">
-      <div style="position:absolute;right:8px;top:8px;display:flex;gap:8px">
-        <button class="close" id="lbClose" title="Close">✕</button>
-      </div>
-      <div class="nav" id="lbNav" aria-hidden="false">
-        <button class="nav-btn" id="prevBtn" title="Previous">◀</button>
-        <button class="nav-btn" id="nextBtn" title="Next">▶</button>
-      </div>
-      <div id="lbContent"></div>
-    </div>
-  </div>
-
-  <!-- WhatsApp floating button (active) -->
-  <a class="whatsapp-fab" id="whFab" href="https://wa.me/254742438180?text=Hello%20Distortion%20Entertainment%2C%20I%27m%20interested%20in%20your%20services." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
-    <span class="whatsapp-pulse" aria-hidden="true"></span>
-    <svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
-      <path d="M20.52 3.48A11.88 11.88 0 0 0 12.04.03 11.93 11.93 0 0 0 1.01 11.9c0 2.1.55 4.15 1.6 5.95L.02 23.5l6.84-1.79a11.9 11.9 0 0 0 4.18.77h.03c6.57 0 11.7-5.44 11.7-12.15a12.2 12.2 0 0 0-3.25-8.35zM12.04 21.3c-1.25 0-2.47-.33-3.55-.95l-.25-.15-4.06 1.06 1.09-3.96-.16-.26a8.6 8.6 0 0 1-1.32-4.6c0-4.74 4.02-8.6 8.95-8.6 2.39 0 4.63.93 6.31 2.62a8.7 8.7 0 0 1 2.58 6.04c0 4.74-4 8.6-8.95 8.6z" />
-      <path d="M16.19 14.43c-.27-.13-1.6-.79-1.85-.88-.25-.09-.43-.13-.62.13-.19.26-.74.88-.9 1.06-.17.19-.33.21-.61.07-.28-.13-1.18-.43-2.25-1.39-.83-.74-1.39-1.67-1.55-1.95-.16-.28-.02-.43.12-.56.12-.12.27-.33.41-.5.14-.17.18-.29.28-.48.09-.19.04-.36-.02-.5-.06-.13-.62-1.5-.85-2.07-.22-.54-.45-.46-.62-.47-.16-.01-.35-.01-.54-.01-.19 0-.5.07-.76.36-.26.28-1 1-.99 2.46.01 1.47 1.03 2.89 1.17 3.09.14.2 2.02 3.14 4.87 4.4 2.4 1.07 2.88 1.06 3.12 1.05.24-.01.83-.33.95-.65.12-.32.12-.59.08-.65-.04-.06-.15-.09-.32-.16z" fill="#fff"/>
-    </svg>
-  </a>
-
-  <script>
-    // BACKGROUND ANIMATION: crossfade slides
-    (function(){
-      const wrap = document.getElementById('bgWrap');
-      if(!wrap) return;
-      const slides = Array.from(wrap.querySelectorAll('.bg-slide'));
-      if(slides.length === 0) return;
-
-      // Respect reduced motion preference
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let index = 0;
-      // Preload images
-      slides.forEach(s => {
-        const url = s.dataset.src;
-        const img = new Image();
-        img.src = url;
-      });
-
-      // Show initial slide immediately
-      slides[0].classList.add('show');
-
-      if(reduce){
-        // If user prefers reduced motion: keep first image and stop
-        return;
+(function () {
+  // =========================================================
+  // KNOWLEDGE BASE — edit this to change what the agent knows
+  // =========================================================
+  var KB = [
+    {
+      triggers: ["service", "services", "what do you do", "offer"],
+      reply: "We offer four core services: 🎧 <b>DJ Services</b>, 📸 <b>Photography</b>, 🎨 <b>Graphic Design</b>, and 🔐 <b>Cyber Security</b>. Which one are you interested in?"
+    },
+    {
+      triggers: ["dj", "music", "event", "wedding", "party", "mixer"],
+      reply: "Our DJ Services cover weddings, parties, corporate events, and live mixes — founded by DJ Zeks, with 100+ clients served since 2020. You can book directly using the 📅 <b>Book Our Services</b> form on this page, or see more at our <a href='https://djzeks.github.io/deh-dj-services-/' target='_blank'>DJ Services page</a>."
+    },
+    {
+      triggers: ["photo", "photography", "shoot", "photograph", "camera"],
+      reply: "Our Photography team covers events, portraits, and branding shoots. Check the Portfolio Gallery above for recent work, or visit the <a href='https://djzeks.github.io/deh-photographic-services-/' target='_blank'>Photography page</a> for full details."
+    },
+    {
+      triggers: ["design", "graphic", "logo", "branding", "flyer", "poster"],
+      reply: "Our Graphic Design team handles logos, branding, flyers, and full visual identities. See examples at the <a href='https://djzeks.github.io/hgd' target='_blank'>Graphic Design page</a>."
+    },
+    {
+      triggers: ["cyber", "security", "hack", "protect", "cybersecurity"],
+      reply: "Our Cyber Security service helps protect your digital presence — from account/brand protection to security consulting. Full info at the <a href='https://djzeks.github.io/deh-cyber-security-/' target='_blank'>Cyber Security page</a>."
+    },
+    {
+      triggers: ["price", "pricing", "cost", "how much", "rate", "package"],
+      reply: "Each service has <b>Basic</b>, <b>Standard</b>, and <b>Premium</b> packages — pricing depends on your event size, scope, and date. Use the 📅 <b>Book Our Services</b> form and select a service + package to see details, or message us directly on <a href='https://wa.me/254742438180' target='_blank'>WhatsApp</a> for a quick quote."
+    },
+    {
+      triggers: ["book", "booking", "reserve", "schedule", "availability", "date"],
+      reply: "To book: scroll to the 📅 <b>Book Our Services</b> section on this page, choose your service and package, and complete payment via M-Pesa. Once submitted, we'll confirm your date directly."
+    },
+    {
+      triggers: ["pay", "payment", "mpesa", "m-pesa"],
+      reply: "We accept payment via <b>M-Pesa</b> directly through the booking form (📱 Book + Pay via M-Pesa)."
+    },
+    {
+      triggers: ["contact", "phone", "number", "call", "reach", "email", "whatsapp"],
+      reply: "You can reach us at:<br>📞 0742 438 180<br>✉️ distortionentertainment1@gmail.com<br>💬 <a href='https://wa.me/254742438180' target='_blank'>WhatsApp us directly</a>"
+    },
+    {
+      triggers: ["where", "location", "based", "kenya", "office"],
+      reply: "Distortion Entertainment is headquartered in Kenya, founded 09 June 2020."
+    },
+    {
+      triggers: ["who", "founder", "ceo", "owner", "dj zeks"],
+      reply: "Distortion Entertainment was founded by <b>DJ Zeks</b>, Founder & CEO — a creative entrepreneur focused on turning ideas into standout visual experiences and reliable digital solutions."
+    },
+    {
+      triggers: ["portfolio", "work", "examples", "gallery", "past"],
+      reply: "Take a look at the 🎨 <b>Portfolio Gallery</b> higher up on this page — filter by DJ, Photography, or Design to see recent work."
+    },
+    {
+      triggers: ["review", "testimonial", "feedback"],
+      reply: "Check the ⭐ <b>Client Reviews</b> section on this page to see what past clients have said."
+    },
+    {
+      triggers: ["human", "agent", "person", "talk to someone", "real person"],
+      reply: "Of course — you can reach the team directly on <a href='https://wa.me/254742438180' target='_blank'>WhatsApp</a> or call 0742 438 180 for a real conversation."
+    },
+    {
+      triggers: ["hi", "hello", "hey", "hallo", "sup"],
+      reply: "Hey there! 👋 I'm the Distortion Entertainment assistant. Ask me about our DJ, Photography, Design, or Cyber Security services — or how to book."
+    },
+    {
+      triggers: ["thank", "thanks", "cheers", "appreciate"],
+      reply: "Anytime! 🎧 Let me know if there's anything else you'd like to know."
+    }
+  ];
+
+  var FALLBACK = "I don't have an exact answer for that yet — but the team will! Message us on <a href='https://wa.me/254742438180' target='_blank'>WhatsApp</a> or call 0742 438 180 and they'll help you directly.";
+
+  var QUICK_REPLIES = ["Services", "Pricing", "How do I book?", "Contact"];
+
+  function findReply(text) {
+    var lower = text.toLowerCase();
+    for (var i = 0; i < KB.length; i++) {
+      var entry = KB[i];
+      for (var j = 0; j < entry.triggers.length; j++) {
+        if (lower.indexOf(entry.triggers[j]) !== -1) return entry.reply;
       }
+    }
+    return FALLBACK;
+  }
 
-      const interval = 5000; // ms per slide
-      let timer = setInterval(nextSlide, interval);
+  // ---------------- UI wiring ----------------
+  var launcher = document.getElementById('de-agent-launcher');
+  var panel = document.getElementById('de-agent-panel');
+  var closeBtn = document.getElementById('de-agent-close');
+  var messages = document.getElementById('de-agent-messages');
+  var input = document.getElementById('de-agent-input');
+  var sendBtn = document.getElementById('de-agent-send');
+  var quickWrap = document.getElementById('de-quick-replies');
 
-      function nextSlide(){
-        const prev = slides[index];
-        index = (index + 1) % slides.length;
-        const curr = slides[index];
-        // fade in current
-        curr.classList.add('show');
-        // fade out prev after a short delay (so crossfade works)
-        setTimeout(()=> prev.classList.remove('show'), 50);
-      }
+  function addMessage(text, who) {
+    var div = document.createElement('div');
+    div.className = 'de-msg ' + (who === 'user' ? 'de-msg-user' : 'de-msg-bot');
+    div.innerHTML = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
 
-      // Pause background transitions if user hovers or focuses the page (optional UX)
-      document.addEventListener('visibilitychange', ()=> {
-        if(document.hidden) clearInterval(timer);
-        else timer = setInterval(nextSlide, interval);
-      });
-      // Optionally pause when user hovers main content on desktop to avoid motion distraction
-      const root = document.querySelector('.site-root');
-      let paused = false;
-      root.addEventListener('mouseenter', ()=> {
-        if(!paused){ clearInterval(timer); paused = true; }
-      });
-      root.addEventListener('mouseleave', ()=> {
-        if(paused){ timer = setInterval(nextSlide, interval); paused = false; }
-      });
-    })();
+  function botTypingThenReply(userText) {
+    var typing = document.createElement('div');
+    typing.className = 'de-msg de-msg-bot';
+    typing.innerHTML = '<span style="opacity:0.5">typing…</span>';
+    messages.appendChild(typing);
+    messages.scrollTop = messages.scrollHeight;
+    setTimeout(function () {
+      typing.remove();
+      addMessage(findReply(userText), 'bot');
+    }, 450 + Math.random() * 350);
+  }
 
-    // Hero slideshow (subtle)
-    (function(){
-      const slides = [
-        "https://raw.githubusercontent.com/Djzeks/distortion/main/01d6170f-342b-465e-8b2f-2aeb05844c6a.png.webp",
-        "https://raw.githubusercontent.com/Djzeks/distortion/main/20f51ae0-30f8-4100-8dff-c70b2dd5bdb1.png.webp",
-        "https://raw.githubusercontent.com/Djzeks/distortion/main/3170d023-ca53-425e-abba-eb2a643d2f25.png.webp"
-      ];
-      let i=0;
-      const hero = document.getElementById('heroImage');
-      if(!hero) return;
-      setInterval(()=> {
-        i = (i+1) % slides.length;
-        const img = new Image();
-        img.src = slides[i];
-        img.onload = ()=> hero.src = slides[i];
-      }, 4500);
-    })();
+  function handleSend(text) {
+    text = (text || input.value).trim();
+    if (!text) return;
+    addMessage(text, 'user');
+    input.value = '';
+    botTypingThenReply(text);
+  }
 
-    // Lightbox: click tiles
-    (function(){
-      const tiles = Array.from(document.querySelectorAll('.tile'));
-      const lb = document.getElementById('lightbox');
-      const lbContent = document.getElementById('lbContent');
-      const lbClose = document.getElementById('lbClose');
-      const prevBtn = document.getElementById('prevBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      let currentIndex = -1;
-      const items = tiles.map(t => ({type: t.dataset.type, src: t.dataset.src}));
+  function renderChips() {
+    quickWrap.innerHTML = '';
+    QUICK_REPLIES.forEach(function (label) {
+      var chip = document.createElement('button');
+      chip.className = 'de-chip';
+      chip.textContent = label;
+      chip.onclick = function () { handleSend(label); };
+      quickWrap.appendChild(chip);
+    });
+  }
 
-      function open(index){
-        currentIndex = index;
-        const item = items[index];
-        lbContent.innerHTML = '';
-        if(item.type === 'video'){
-          const v = document.createElement('video');
-          v.src = item.src; v.controls = true; v.autoplay = true; v.playsInline = true;
-          lbContent.appendChild(v);
-        } else {
-          const img = document.createElement('img');
-          img.src = item.src; img.alt = '';
-          lbContent.appendChild(img);
-        }
-        lb.classList.add('open');
-        lb.setAttribute('aria-hidden','false');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function close(){
-        lb.classList.remove('open');
-        lb.setAttribute('aria-hidden','true');
-        lbContent.innerHTML = '';
-        document.body.style.overflow = '';
-      }
-
-      function next(){ open((currentIndex + 1) % items.length) }
-      function prev(){ open((currentIndex - 1 + items.length) % items.length) }
-
-      tiles.forEach((tile, idx)=>{
-        tile.addEventListener('click', ()=> open(idx));
-        tile.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') open(idx); });
-      });
-
-      lbClose && lbClose.addEventListener('click', close);
-      nextBtn && nextBtn.addEventListener('click', next);
-      prevBtn && prevBtn.addEventListener('click', prev);
-
-      lb.addEventListener('click', (e)=> {
-        if(e.target === lb) close();
-      });
-
-      document.addEventListener('keydown', (e)=> {
-        if(lb.classList.contains('open')){
-          if(e.key === 'Escape') close();
-          if(e.key === 'ArrowRight') next();
-          if(e.key === 'ArrowLeft') prev();
-        }
-      });
-    })();
-
-    // Optional: WhatsApp FAB tracking (analytics or small click effect)
-    (function(){
-      const wh = document.getElementById('whFab');
-      if(!wh) return;
-      wh.addEventListener('click', ()=> {
-        // placeholder for analytics events
-      });
-    })();
-  </script>
-</body>
-</html>
+  launcher.addEventListener('click', function () {
+    panel.classList.add('de-open');
+    if (!messages.hasChildNodes()) {
+      addMessage("Hey! 👋 I'm the Distortion Entertainment assistant. Ask me anything about DJ, Photography, Design, or Cyber Security — or tap a topic below.", 'bot');
+      renderChips();
+    }
+    input.focus();
+  });
+  closeBtn.addEventListener('click', function () { panel.classList.remove('de-open'); });
+  sendBtn.addEventListener('click', function () { handleSend(); });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') handleSend(); });
+})();
+</script>
